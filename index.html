@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kafedra Smart-Murojaat | Admin Panel</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-bg: #fff5f5;
+      --success: #16a34a;
+      --warn: #d97706;
+      --text: #111827;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .btn-light:hover {
+      background: #f8fafc;
+    }
+
+    .btn-copy {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 11px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-copy:hover {
+      background: #dbeafe;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border-top: 4px solid var(--primary);
+    }
+
+    .stat.urgent-stat { border-top-color: var(--danger); }
+    .stat.warn-stat { border-top-color: var(--warn); }
+    .stat.done-stat { border-top-color: var(--success); }
+
+    .stat small {
+      color: var(--muted);
+      font-size: 13px;
+      display: block;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      margin-top: 6px;
+    }
+
+    .filters {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .filters input,
+    .filters select {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 165px;
+      background: #fff;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .card.urgent {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card-top strong {
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .appeal-text {
+      margin: 8px 0 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .badge.high,
+    .badge.neg {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.pos,
+    .badge.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.prog {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .draft {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel-box h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🎓 Kafedra Smart-Murojaat — Admin Panel</h1>
+      <p>3069-sonli Nizom va kafedra murojaatlarini real vaqtda monitoring qilish tizimi</p>
+    </div>
+    <div class="header-actions">
+      <span class="sync-badge" id="syncStatus">⏳ Yangilanmoqda...</span>
+      <button class="btn btn-light" onclick="loadAppeals()">🔄 Yangilash</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat">
+        <small>Jami murojaatlar</small>
+        <strong id="stAll">0</strong>
+      </div>
+      <div class="stat urgent-stat">
+        <small>Shoshilinch (Yuqori muhimlik)</small>
+        <strong id="stHigh">0</strong>
+      </div>
+      <div class="stat warn-stat">
+        <small>Yangi / Ko'rib chiqilmoqda</small>
+        <strong id="stNew">0</strong>
+      </div>
+      <div class="stat done-stat">
+        <small>Hal qilingan</small>
+        <strong id="stDone">0</strong>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input
+        type="text"
+        id="qInput"
+        placeholder="Foydalanuvchi, guruh yoki murojaat matni bo'yicha qidirish..."
+        oninput="renderList()"
+      />
+      <select id="bolimSelect" onchange="renderList()">
+        <option value="">Barcha bo'limlar</option>
+        <option value="Moliya">Moliya</option>
+        <option value="Texnik">Texnik</option>
+        <option value="Xizmat">Xizmat</option>
+        <option value="Taklif">Taklif</option>
+      </select>
+      <select id="holatSelect" onchange="renderList()">
+        <option value="">Barcha holatlar</option>
+        <option value="Yangi">Yangi</option>
+        <option value="Ko'rib chiqilmoqda">Ko'rib chiqilmoqda</option>
+        <option value="Hal qilindi ✅">Hal qilindi ✅</option>
+        <option value="Rad etildi ❌">Rad etildi ❌</option>
+      </select>
+    </div>
+
+    <div class="main-grid">
+      <div id="listBox">
+        <div class="empty-state">Ma'lumotlar yuklanmoqda...</div>
+      </div>
+
+      <div class="side-panel">
+        <div class="panel-box">
+          <h3>📊 Bo'limlar kesimida</h3>
+          <canvas id="bolimChart"></canvas>
+        </div>
+        <div class="panel-box">
+          <h3>🎭 Hissiyot (Ton) tahlili</h3>
+          <canvas id="hissiyotChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtFDE0t41DaFP1e-tqC_qV5cBNMYtduEAwbs1uzmpOPqGvcHtsm2Kc18t-ZXy2S79H/exec";
+
+    let appeals = [];
+    let bolimChartInstance = null;
+    let hissiyotChartInstance = null;
+
+    function esc(v) {
+      return String(v || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    async function loadAppeals() {
+      const syncEl = document.getElementById("syncStatus");
+      syncEl.textContent = "⏳ Sinxronlanmoqda...";
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
+        const data = await res.json();
+        appeals = Array.isArray(data) ? data : [];
+        updateStats();
+        updateCharts();
+        renderList();
+        const now = new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        syncEl.textContent = "✅ Yangilandi: " + now;
+      } catch (err) {
+        console.error(err);
+        syncEl.textContent = "⚠️ Ulanish xatosi";
+        document.getElementById("listBox").innerHTML =
+          '<div class="empty-state">Ma\'lumotlarni yuklab bo\'lmadi. Apps Script URL va kirish huquqini ("Anyone") tekshiring.</div>';
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stAll").textContent = appeals.length;
+      document.getElementById("stHigh").textContent = appeals.filter(x => x.muhimlik === "Yuqori").length;
+      document.getElementById("stNew").textContent = appeals.filter(x => {
+        const h = x.holat || "Yangi";
+        return h === "Yangi" || h === "Ko'rib chiqilmoqda";
+      }).length;
+      document.getElementById("stDone").textContent = appeals.filter(x => (x.holat || "").includes("Hal qilindi")).length;
+    }
+
+    function updateCharts() {
+      const bolimCounts = {};
+      const hissiyotCounts = {};
+
+      appeals.forEach(item => {
+        const b = item.bolim || "Boshqa";
+        const h = item.hissiyot || "Neytral";
+        bolimCounts[b] = (bolimCounts[b] || 0) + 1;
+        hissiyotCounts[h] = (hissiyotCounts[h] || 0) + 1;
+      });
+
+      const bCtx = document.getElementById("bolimChart").getContext("2d");
+      if (bolimChartInstance) bolimChartInstance.destroy();
+      bolimChartInstance = new Chart(bCtx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(bolimCounts),
+          datasets: [{
+            data: Object.values(bolimCounts),
+            backgroundColor: ["#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed"]
+          }]
+        },
+        options: {
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      const hCtx = document.getElementById("hissiyotChart").getContext("2d");
+      if (hissiyotChartInstance) hissiyotChartInstance.destroy();
+      hissiyotChartInstance = new Chart(hCtx, {
+        type: "bar",
+        data: {
+          labels: Object.keys(hissiyotCounts),
+          datasets: [{
+            label: "Murojaatlar soni",
+            data: Object.values(hissiyotCounts),
+            backgroundColor: ["#16a34a", "#64748b", "#dc2626"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function copyDraft(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert("Javob loyihasi nusxalandi!"));
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("Javob loyihasi nusxalandi!");
+      }
+    }
+
+    function getStatusClass(holat) {
+      const h = holat || "Yangi";
+      if (h.includes("Hal qilindi")) return "done";
+      if (h.includes("Rad etildi")) return "high";
+      if (h.includes("Ko'rib")) return "prog";
+      return "";
+    }
+
+    function renderList() {
+      const q = document.getElementById("qInput").value.trim().toLowerCase();
+      const bolim = document.getElementById("bolimSelect").value;
+      const holat = document.getElementById("holatSelect").value;
+
+      const filtered = appeals.filter(item => {
+        const currentHolat = item.holat || "Yangi";
+        const okQ = !q || (
+          (item.foydalanuvchi || "") + " " +
+          (item.matn || "") + " " +
+          (item.bolim || "") + " " +
+          (item.chat_id || "")
+        ).toLowerCase().includes(q);
+        const okB = !bolim || item.bolim === bolim;
+        const okH = !holat || currentHolat === holat;
+        return okQ && okB && okH;
+      });
+
+      const box = document.getElementById("listBox");
+      if (!filtered.length) {
+        box.innerHTML = '<div class="empty-state">Filtr shartlariga mos murojaat topilmadi.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(item => {
+        const isUrgent = item.muhimlik === "Yuqori" || item.hissiyot === "Salbiy";
+        const currentHolat = item.holat || "Yangi";
+        const hissClass = item.hissiyot === "Salbiy" ? "neg" : (item.hissiyot === "Ijobiy" ? "pos" : "");
+
+        return `
+          <div class="card ${isUrgent ? "urgent" : ""}">
+            <div class="card-top">
+              <strong>👤 ${esc(item.foydalanuvchi)} (Chat ID: ${esc(item.chat_id)})</strong>
+              <span>🕒 ${esc(item.sana)}</span>
+            </div>
+            <p class="appeal-text">${esc(item.matn)}</p>
+            <div class="badges">
+              <span class="badge">🏢 ${esc(item.bolim)}</span>
+              <span class="badge ${item.muhimlik === "Yuqori" ? "high" : ""}">🔥 Muhimlik: ${esc(item.muhimlik)}</span>
+              <span class="badge ${hissClass}">🎭 Hissiyot: ${esc(item.hissiyot)}</span>
+              <span class="badge ${getStatusClass(currentHolat)}">📌 ${esc(currentHolat)}</span>
+            </div>
+            <div class="draft">
+              <strong>💬 AI javob loyihasi:</strong> ${esc(item.javob_loyihasi)}
+              <div>
+                <button class="btn btn-copy" onclick='copyDraft(${JSON.stringify(item.javob_loyihasi || "")})'>
+                  📋 Javobni nusxalash
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadAppeals();
+    setInterval(loadAppeals, 20000);
+  </script>
+</body>
+</html>
